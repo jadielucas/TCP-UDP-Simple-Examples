@@ -12,6 +12,7 @@
 /*
  * Structure to hold client information
  */
+
 typedef struct client_info_t {
         int client_fd;
         struct sockaddr_in client_addr;
@@ -53,9 +54,9 @@ void *handle_client(void *arg) {
 
     char client_ip[INET_ADDRSTRLEN]; //Buffer to hold the client's IP address in string format (INET_ADDRSTRLEN is defined in <arpa/inet.h> and is large enough to hold the string representation of an IPv4 address)
 
-    //Convert the client's IP address from binary to string format and store it in client_ip buffer (inet_ntop it's a safer alternative to inet_ntoa because it are thread-safe)
+    //Convert the client's IP address from binary to string format and store it in client_ip buffer (inet_ntop is a thread-safe alternative to inet_ntoa)
     if(inet_ntop(AF_INET, &client_addr.sin_addr, client_ip, sizeof client_ip) == NULL){
-        perror("Client IP conversion failed!");
+        perror("Ip conversion error");
         strcpy(client_ip, "0.0.0.0"); //Fallback to a default IP address in case of an error
     }
     
@@ -63,7 +64,7 @@ void *handle_client(void *arg) {
 
     printf("Client %s, connected!\n", client_ip);
 
-    close(client_socket); //Close the client socket after handling the communication (in this case, just a connection acknowledgment)
+    close(client_socket); //Close the client socket after handling the communication
 
     return NULL;
 }
@@ -79,7 +80,7 @@ int main() {
 
     //Tries to create a TCP socket (SOCK_STREAM)
     if((server_fd = socket(AF_INET, SOCK_STREAM, 0)) < 0){
-        perror("Socket creation failed");
+        perror("Socket error");
         exit(EXIT_FAILURE);
     }
 
@@ -91,7 +92,7 @@ int main() {
         exit(EXIT_FAILURE);
     }
 
-    printf("Server fd successfully created on port: %d\n", sv_port_num);
+    printf("Server socket successfully created on port: %d\n", sv_port_num);
 
     memset(&server_addr, 0, sizeof(server_addr)); //Fills the server address structure with zeros
     server_addr.sin_family = AF_INET; //IPV4
